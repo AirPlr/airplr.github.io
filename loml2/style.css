@@ -1,0 +1,40 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #1d1626;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+canvas {
+  display: block;
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+#loading, #fatal {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  background: radial-gradient(circle at 50% 45%, #3a2a4a 0%, #1d1626 70%);
+  color: #f6e8d2;
+  font: 600 18px Fredoka, "Trebuchet MS", system-ui, sans-serif;
+  transition: opacity 0.5s;
+}
+#loading svg { width: 96px; animation: glide 2.2s ease-in-out infinite; filter: drop-shadow(0 0 14px rgba(255, 230, 170, 0.55)); }
+#loading p { margin: 0; opacity: 0.85; }
+#loading.out { opacity: 0; pointer-events: none; }
+#fatal { padding: 24px; text-align: center; line-height: 1.5; }
+#fatal[hidden] { display: none; }
+@keyframes glide {
+  0%, 100% { transform: translate(-10px, 4px) rotate(-4deg); }
+  50% { transform: translate(10px, -6px) rotate(4deg); }
+}
