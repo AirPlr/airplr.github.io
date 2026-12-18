@@ -23,13 +23,13 @@ export function drawHUD(c, W, H, u) {
   font(c, 14 * u, 700);
   const nameW = c.measureText(w.name).width;
   const tot = planesTotal(G.worldId);
-  const pw = nameW + 26 * u + (tot ? 66 * u : 0);
+  const pw = nameW + 38 * u + (tot ? 64 * u : 0);
   pill(c, pad, pad, h, pw);
   glow(c, pad + 14 * u, pad + h / 2, 10 * u, '255,214,150', 0.7);
   poly(c, [pad + 14 * u, pad + h / 2 - 6 * u, pad + 18 * u, pad + h / 2, pad + 14 * u, pad + h / 2 + 6 * u, pad + 10.5 * u, pad + h / 2], '#ffe2b0', true, 1);
   text(c, w.name, pad + 24 * u, pad + h / 2 + 1, 14 * u, INK, 700, 'left');
   if (tot) {
-    const px = pad + 30 * u + nameW;
+    const px = pad + 32 * u + nameW;
     c.save(); c.translate(px + 8 * u, pad + h / 2); c.scale(0.9 * u, 0.9 * u); planeShape(c); c.restore();
     text(c, `${planesIn(G.worldId)}/${tot}`, px + 22 * u, pad + h / 2 + 1, 13 * u, INK, 600, 'left');
   }

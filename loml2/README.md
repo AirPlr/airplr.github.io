@@ -43,12 +43,69 @@ Il cuore della storia non è "rinunciare agli obiettivi per amore", ma scoprire 
 
 Il primo capitolo vive in `/loml` e usa JavaScript ES modules, Canvas 2D e un motore proprietario. Il sequel va sviluppato in `/loml2`, riutilizzando soltanto i moduli realmente condivisibili dopo averne verificato dipendenze e API. Non modificare `/loml` per introdurre il sequel.
 
-Prima di costruire i sette mondi:
+Prima di costruire tutti i mondi:
 1. mappare l'architettura e le API del motore originale;
 2. definire un'architettura modulare per scene, mappe, dialoghi, entità, audio, input e salvataggi;
 3. realizzare un vertical slice completo del primo mondo;
 4. verificare gameplay, responsività e salvataggi;
 5. estendere il framework agli altri mondi.
+
+## Stato attuale (vertical slice)
+
+Giocabile dall'inizio alla fine: **prologo → Atrio dei Ricordi → Regno degli Incastri → soglia del Codice dei Mondi**, dove una schermata dichiara chiaramente la fine della parte giocabile.
+
+| Area | Stato |
+|---|---|
+| Prologo — Casa, sera | Completo: mappa, Lollo, scelta di dialogo, maledizione animata, porta di luce |
+| Atrio dei Ricordi | Completo: incontro con il Custode, portale |
+| 1. Regno degli Incastri | Completo: 4 missioni, 9 NPC, enigma di costruzione, nicchia segreta, 3 aeroplanini, frammento |
+| 2. Codice dei Mondi | Solo l'arrivo (mappa piccola, un cartello) |
+| 3–8 | Non ancora iniziati |
+
+Provarlo: `https://airplr.github.io/loml2/` (dopo il merge) oppure in locale con `python3 -m http.server` dalla radice del repository e aprendo `http://localhost:8000/loml2/`.
+
+## Audit del primo capitolo
+
+`/loml` è un motore compatto (≈4.400 righe): un oggetto globale `G`, tile da 32 px, ordinamento per profondità sulla coordinata dei piedi, script narrativi `async` (`await say(...)`), grafica interamente vettoriale su Canvas 2D, musica e suoni sintetizzati con Web Audio, salvataggio unico `volo-di-carta-v1`.
+
+Cosa è stato riutilizzato **come idea, riscrivendolo in `/loml2`** (nessun import da `/loml`, per non creare dipendenze fragili): il modello degli script asincroni, le collisioni per rettangoli con scivolamento sugli spigoli, i blocchi spingibili su piastre, il joystick virtuale, il formato dei brani a crome, lo stile dei coniglietti con contorno "inchiostro".
+
+Cosa è stato riscritto: `engine.js` monolitico → moduli separati; stato salvato centralizzato e versionato; missioni e inventario come sistemi veri (il primo capitolo usava solo flag); menu con pagine reali; audio con dissolvenze incrociate e volumi separati; luci, nebbia e vignettatura per l'identità mistica.
+
+## Architettura
+
+```
+loml2/
+  index.html, style.css
+  js/
+    main.js              avvio, registro dei mondi
+    core/                game (stato G/S), engine (ciclo, modalità), world (mappe, collisioni, entità,
+                         trigger, viaggio), renderer, input, audio, save, script (API narrativa),
+                         quests, inventory
+    ui/                  widgets, hud, dialogue, menu (inventario, diario, collezionabili, impostazioni)
+    art/                 core (primitive), characters, props, tiles (un tema per mondo)
+    scenes/              title, travel, demoend
+    puzzles/             bricks (enigma di costruzione)
+    story/               speakers, collectibles (aeroplanini, frammenti)
+    worlds/              casa, atrio, incastri, codice
+```
+
+Principi: la logica non disegna e il renderer non modifica lo stato; `S` è l'unico oggetto salvato; ogni mondo è un file dichiarativo (mappa, entità, trigger, dialoghi); nessuna dipendenza esterna necessaria per giocare (i Google Fonts sono facoltativi, con caratteri di riserva).
+
+Salvataggi: chiave `volo-di-carta-2:save` con `{ v, ts, data }`, migrazioni per versione, validazione, ritorno allo spawn se la posizione salvata non è valida, gestione di dati corrotti o di `localStorage` non disponibile. Le impostazioni stanno in `volo-di-carta-2:settings`. Il salvataggio del primo capitolo non viene mai toccato.
+
+Debug: `?debug` espone `window.__volo2` (stato, teletrasporto, avvio di un mondo). Senza parametro non c'è nulla di esposto.
+
+## Limitazioni note
+
+- Il Codice dei Mondi è solo una soglia; i mondi 3–8, il finale e l'epilogo non esistono ancora.
+- Non ci sono ancora minigiochi a sé stanti: la meccanica di questo mondo è l'enigma di costruzione più la spinta dei blocchi.
+- Grafica vettoriale disegnata da codice, non pixel art: coerente con il primo capitolo ma non ancora rifinita come un prodotto finito.
+- Audio verificato solo come assenza di errori: in ambiente di test non c'è uscita audio da ascoltare.
+
+## Prossimo task concreto
+
+Il Codice dei Mondi completo: mappa a blocchi, enigma di programmazione visuale (sequenze di istruzioni BASIC-like che muovono un costruttore), primo riferimento al C++, frammento, e il secondo incontro con il Custode.
 
 ## Definition of Done del vertical slice
 

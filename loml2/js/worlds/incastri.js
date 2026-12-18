@@ -204,7 +204,7 @@ async function bancoTalk() {
   sfx('magic');
   shake(2);
   await narrate('Mentre l’ultimo pezzo va al suo posto, dalla porta della casetta esce una luce calda. Si raccoglie in un piccolo cristallo.');
-  spawn({ id: 'frag_incastri', kind: 'fragment', tx: 19, ty: 6, onPick: onFragment });
+  // il frammento è un'entità del mondo condizionata all'enigma risolto: se si esce prima di raccoglierlo, al rientro c'è ancora
   burst(19 * T + 16, 6 * T + 10, 'sparkle', 20);
 }
 
@@ -309,6 +309,7 @@ export const incastri = {
     { id: 'inc_p1', kind: 'plane', tx: 23, ty: 22 },
     { id: 'inc_p2', kind: 'plane', tx: 31, ty: 20 },
     // nord
+    { id: 'frag_incastri', kind: 'fragment', tx: 19, ty: 6, cond: () => !!S.puzzles.house, onPick: onFragment },
     { id: 'banco', kind: 'deco', art: 'workbench', tx: 19, ty: 5, x: 20 * T, rect: [-34, -18, 68, 18], ph: 56, big: 8, range: 30, talk: bancoTalk },
     { id: 'portal', kind: 'deco', art: 'portal', tx: 19, ty: 2, x: 20 * T, rect: [-24, -10, 48, 10], ph: 60, range: 30, open: () => (S.got.frag_incastri ? 1 : 0), light: () => (S.got.frag_incastri ? 80 : 0), talk: portalTalk },
     { id: 'tegola', kind: 'npc', art: 'brickPurple', tx: 12, ty: 8, face: 1, ph: 44, talk: lines(say, 'brickPurple', [

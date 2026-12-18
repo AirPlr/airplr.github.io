@@ -164,8 +164,9 @@ export class BrickPuzzle {
     panel(c, px, py, pw, ph, 20, 'paper');
     text(c, def.title, W / 2, py + 26, 20 * Math.min(1.2, u), INK, 700);
     const wide = pw > ph * 1.15;
-    // aree
-    const btnH = 38, footer = 52;
+    const narrow = pw < 600;
+    // aree (sui telefoni il piè di pagina va su due righe: messaggio sopra, pulsanti sotto)
+    const btnH = narrow ? 36 : 38, footer = narrow ? 94 : 52;
     const area = wide
       ? { gx: px + 16, gy: py + 50, gw: pw * 0.58 - 24, gh: ph - 50 - footer - 10, tx: px + pw * 0.58, ty: py + 50, tw: pw * 0.42 - 16, th: ph - 50 - footer - 10 }
       : { gx: px + 12, gy: py + 48, gw: pw - 24, gh: (ph - 48 - footer) * 0.56, tx: px + 12, ty: py + 48 + (ph - 48 - footer) * 0.56 + 4, tw: pw - 24, th: (ph - 48 - footer) * 0.44 - 8 };
@@ -235,20 +236,25 @@ export class BrickPuzzle {
     }
     // messaggio
     const msg = this.win ? def.done : this.msg || (this.hold >= 0 ? (input.touchUsed ? 'Tocca la sagoma per posarlo · Ruota con il pulsante' : 'Frecce: sposta · R: ruota · Invio: posa · X: rimetti') : (input.touchUsed ? 'Tocca un pezzo del vassoio per prenderlo' : '← →: scegli un pezzo · Invio: prendilo · H: indizio'));
-    font(c, 14, 600, this.win ? HAND : undefined);
+    font(c, this.win ? 20 : 13.5, 600, this.win ? HAND : undefined);
     const fy = py + ph - footer - 2;
     // pulsanti
-    const bw = Math.min(118, (pw - 40) / 5 - 6);
     const labels = this.hold >= 0 ? [['rotate', 'Ruota'], ['drop', 'Rimetti'], ['hint', 'Indizio'], ['reset', 'Ricomincia'], ['exit', 'Esci']] : [['hint', 'Indizio'], ['reset', 'Ricomincia'], ['exit', 'Esci']];
+    const bw = narrow ? (pw - 24 - (labels.length - 1) * 5) / labels.length : Math.min(118, (pw - 40) / 5 - 6);
+    const bsize = narrow ? Math.min(13, bw / 6.2) : 14;
     this.btn = {};
     if (!this.win) labels.forEach(([id, l], k) => {
-      const r = { x: px + pw - 12 - (labels.length - k) * (bw + 6), y: py + ph - footer + 6, w: bw, h: btnH };
+      const r = narrow
+        ? { x: px + 12 + k * (bw + 5), y: py + ph - btnH - 10, w: bw, h: btnH }
+        : { x: px + pw - 12 - (labels.length - k) * (bw + 6), y: py + ph - footer + 6, w: bw, h: btnH };
       this.btn[id] = r;
-      button(c, r, l, { size: 14, fill: id === 'rotate' ? '#ffe2b0' : '#fff', noCaret: true });
+      button(c, r, l, { size: bsize, fill: id === 'rotate' ? '#ffe2b0' : '#fff', noCaret: true });
     });
-    const msgW = this.win ? pw - 40 : pw - 32 - labels.length * (bw + 6);
+    const msgW = this.win || narrow ? pw - 36 : pw - 32 - labels.length * (bw + 6);
+    font(c, this.win ? 20 : 13.5, 600, this.win ? HAND : undefined);
     const lines = wrap(c, msg, Math.max(120, msgW));
-    lines.slice(0, 2).forEach((l, k) => text(c, l, px + 18, fy + 22 + k * 17 - (lines.length > 1 ? 8 : 0), this.win ? 20 : 13.5, this.win ? '#b8743a' : INK, 600, 'left', this.win ? HAND : undefined));
+    const my = narrow ? py + ph - footer + 12 : fy + 22 - (lines.length > 1 ? 8 : 0);
+    lines.slice(0, 2).forEach((l, k) => text(c, l, px + 18, my + k * 18, this.win ? 20 : 13.5, this.win ? '#b8743a' : INK, 600, 'left', this.win ? HAND : undefined));
     if (this.win && this.win > 1.6) text(c, 'Tocca o premi Invio', W / 2, py + ph - 14, 12, COL.muted, 500);
     // introduzione
     if (this.intro) {
